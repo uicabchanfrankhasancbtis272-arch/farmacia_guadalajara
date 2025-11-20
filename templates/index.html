@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1>FARMACIAS GUADALAJARA</h1>
+        <p class="lead">Tu salud es nuestra prioridad. Más de 50 años cuidando de ti.</p>
+        <a href="{{ url_for('catalogo') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-shopping-bag"></i> Ver Catálogo Completo
+        </a>
+    </div>
+</section>
+
+<!-- Category Navigation -->
+<section class="category-nav">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col">
+                <a href="{{ url_for('catalogo', categoria='Salud') }}" class="category-item">
+                    <i class="fas fa-heartbeat"></i>
+                    <div>Salud</div>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{{ url_for('catalogo', categoria='Bebes') }}" class="category-item">
+                    <i class="fas fa-baby"></i>
+                    <div>Bebés</div>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{{ url_for('catalogo', categoria='Vitaminas') }}" class="category-item">
+                    <i class="fas fa-capsules"></i>
+                    <div>Vitaminas y Suplementos</div>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{{ url_for('catalogo', categoria='Cuidado Personal') }}" class="category-item">
+                    <i class="fas fa-soap"></i>
+                    <div>Cuidado Personal</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Ofertas Flash -->
+<section class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger">OFERTAS FLASH</h2>
+        <div class="timer text-danger">
+            <i class="fas fa-clock"></i> Termina en: <span id="countdown">23:59:59</span>
+        </div>
+    </div>
+    
+    <div class="row">
+        {% for producto in productos_oferta %}
+        <div class="col-md-3 col-6 mb-4">
+            <div class="card product-card h-100">
+                <span class="discount-badge">-40%</span>
+                <img src="{{ url_for('static', filename='images/productos/' + producto.imagen) }}" 
+                     class="card-img-top" alt="{{ producto.nombre }}">
+                <div class="card-body">
+                    <h6 class="card-title">{{ producto.nombre }}</h6>
+                    <p class="card-text">
+                        <span class="product-price">${{ producto.precio }}</span>
+                        <small class="text-muted"><del>${{ producto.precio * 1.4 | round(2) }}</del></small>
+                    </p>
+                    <small class="text-muted">(Códigos participantes) Exclusivo en línea</small>
+                    {% if current_user.is_authenticated %}
+                    <form method="POST" action="{{ url_for('agregar_carrito', producto_id=producto._id) }}">
+                        <button type="submit" class="btn btn-danger btn-sm w-100 mt-2">
+                            <i class="fas fa-cart-plus"></i> Agregar
+                        </button>
+                    </form>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm w-100 mt-2">
+                        Iniciar sesión para comprar
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Productos Destacados -->
+<section class="container mt-5">
+    <h2 class="mb-4">Productos Destacados</h2>
+    <div class="row">
+        {% for producto in productos %}
+        <div class="col-md-3 col-6 mb-4">
+            <div class="card product-card h-100">
+                <img src="{{ url_for('static', filename='images/productos/' + producto.imagen) }}" 
+                     class="card-img-top" alt="{{ producto.nombre }}"
+                     onerror="this.src='https://via.placeholder.com/300x200?text=Producto'">
+                <div class="card-body">
+                    <h6 class="card-title">{{ producto.nombre }}</h6>
+                    <p class="card-text text-muted small">{{ producto.descripcion[:60] }}...</p>
+                    <p class="card-text">
+                        <span class="product-price">${{ producto.precio }}</span>
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('detalle_producto', producto_id=producto._id) }}" 
+                           class="btn btn-outline-primary btn-sm flex-fill">
+                            Ver Detalle
+                        </a>
+                        {% if current_user.is_authenticated %}
+                        <form method="POST" action="{{ url_for('agregar_carrito', producto_id=producto._id) }}" class="flex-fill">
+                            <input type="hidden" name="cantidad" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                <i class="fas fa-cart-plus"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Special Offers -->
+<section class="container mt-5">
+    <div class="special-offer">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3>Línea Neutrogena</h3>
+                <p class="mb-3">(Códigos participantes) Exclusivo en línea</p>
+                <h2 class="display-4">40% OFF</h2>
+                <p>En toda la línea de cuidado facial Neutrogena</p>
+                <a href="{{ url_for('catalogo', categoria='Cuidado Personal') }}" class="btn btn-light">
+                    Comprar Ahora
+                </a>
+            </div>
+            <div class="col-md-4 text-center">
+                <i class="fas fa-gem fa-5x"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Marcas Destacadas -->
+<section class="container mt-5">
+    <h3 class="text-center mb-4">Marcas Destacadas</h3>
+    <div class="row text-center">
+        <div class="col"><i class="fas fa-pills fa-2x text-primary"></i><div>Neutrogena</div></div>
+        <div class="col"><i class="fas fa-capsules fa-2x text-primary"></i><div>KleenBebé</div></div>
+        <div class="col"><i class="fas fa-prescription fa-2x text-primary"></i><div>Depend</div></div>
+        <div class="col"><i class="fas fa-heart fa-2x text-primary"></i><div>Pfizer</div></div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Countdown timer for flash sales
+function updateCountdown() {
+    const now = new Date();
+    const endOfDay = new Date();
+    endOfDay.setHours(23, 59, 59, 999);
+    
+    const diff = endOfDay - now;
+    
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    
+    document.getElementById('countdown').textContent = 
+        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+}
+
+setInterval(updateCountdown, 1000);
+updateCountdown();
+</script>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-upload"></i> Subir Receta Médica</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="medico" class="form-label">Nombre del Médico</label>
+                                    <input type="text" class="form-control" id="medico" name="medico" 
+                                           placeholder="Dr. Juan Pérez García" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="fecha_emision" class="form-label">Fecha de Emisión</label>
+                                    <input type="date" class="form-control" id="fecha_emision" name="fecha_emision" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="especialidad" class="form-label">Especialidad del Médico</label>
+                            <select class="form-select" id="especialidad" name="especialidad">
+                                <option value="">Seleccionar especialidad</option>
+                                <option value="medicina_general">Medicina General</option>
+                                <option value="pediatria">Pediatría</option>
+                                <option value="cardiologia">Cardiología</option>
+                                <option value="dermatologia">Dermatología</option>
+                                <option value="ginecologia">Ginecología</option>
+                                <option value="neurologia">Neurología</option>
+                                <option value="psiquiatria">Psiquiatría</option>
+                                <option value="otra">Otra especialidad</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="archivo_receta" class="form-label">Archivo de Receta</label>
+                            <input type="file" class="form-control" id="archivo_receta" name="archivo_receta" 
+                                   accept=".pdf,.jpg,.jpeg,.png" required>
+                            <div class="form-text">
+                                Formatos aceptados: PDF, JPG, PNG (Tamaño máximo: 5MB)
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="observaciones" class="form-label">Observaciones (Opcional)</label>
+                            <textarea class="form-control" id="observaciones" name="observaciones" 
+                                      rows="3" placeholder="Alguna observación importante sobre la receta..."></textarea>
+                        </div>
+
+                        <!-- Información de la Receta -->
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Información importante:</h6>
+                            <ul class="mb-0 small">
+                                <li>La receta debe ser legible y estar vigente</li>
+                                <li>El proceso de validación puede tomar hasta 24 horas</li>
+                                <li>Recibirás una notificación por email cuando sea aprobada</li>
+                                <li>Las recetas aprobadas tienen validez por 30 días</li>
+                            </ul>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="terminos_receta" required>
+                            <label class="form-check-label" for="terminos_receta">
+                                Acepto que la información proporcionada es verídica y autorizo su uso para fines de validación médica.
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('recetas') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Subir Receta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Guía de Subida -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-camera"></i> Consejos para una buena foto/escaneo</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>✅ Recomendado:</h6>
+                            <ul class="small">
+                                <li>Buena iluminación natural</li>
+                                <li>Enfoque nítido en todo el documento</li>
+                                <li>Foto completa de la receta</li>
+                                <li>Formato PDF o JPG de alta calidad</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>❌ Evitar:</h6>
+                            <ul class="small">
+                                <li>Fotos borrosas o oscuras</li>
+                                <li>Partes de la receta cortadas</li>
+                                <li>Reflejos o sombras</li>
+                                <li>Documentos vencidos</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Establecer fecha máxima como hoy
+document.getElementById('fecha_emision').max = new Date().toISOString().split('T')[0];
+
+// Validación de archivo
+document.getElementById('archivo_receta').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const fileSize = file.size / 1024 / 1024; // MB
+        const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+        
+        if (!allowedTypes.includes(file.type)) {
+            alert('Por favor, selecciona un archivo PDF, JPG o PNG.');
+            e.target.value = '';
+            return;
+        }
+        
+        if (fileSize > 5) {
+            alert('El archivo es demasiado grande. Máximo 5MB.');
+            e.target.value = '';
+            return;
+        }
+    }
+});
+</script>
+{% endblock %}
